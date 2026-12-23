@@ -1,0 +1,11 @@
+[
+  { "file": "engine/public/audio/whoosh.wav", "at": 0.05, "vol": 0.75 },
+  { "file": "engine/public/audio/footstep.wav", "at": 0.70, "vol": 0.55 },
+  { "file": "engine/public/audio/footstep.wav", "at": 1.35, "vol": 0.55 },
+  { "file": "engine/public/audio/footstep.wav", "at": 2.00, "vol": 0.55 },
+  { "file": "engine/public/audio/boing.wav", "at": 3.55, "vol": 0.85 },
+  { "file": "engine/public/audio/riser.wav", "at": 4.90, "vol": 0.75 },
+  { "file": "engine/public/audio/impact.wav", "at": 6.50, "vol": 0.98 },
+  { "file": "engine/public/audio/whoosh.wav", "at": 8.15, "vol": 0.80 },
+  { "file": "engine/public/audio/ding.wav", "at": 8.25, "vol": 0.88 }
+]

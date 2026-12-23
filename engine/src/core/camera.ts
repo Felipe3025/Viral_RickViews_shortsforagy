@@ -53,7 +53,7 @@ export function evaluateCamera(shots: CameraShot[], frame: number): CameraState 
 
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
   const rawT = Math.max(0, Math.min(1, (frame - shot.startFrame) / dur));
-  const easedT = EASINGS.smootherstep(rawT);
+  const easedT = EASINGS.smootherstep(rawT) * 0.82 + rawT * 0.18;
 
   const pos = lerp3(shot.posStart, shot.posEnd, easedT);
   const look = lerp3(shot.lookStart, shot.lookEnd, easedT);

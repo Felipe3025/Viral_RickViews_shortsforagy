@@ -1,37 +1,43 @@
 ---
 name: 3d-toon-engine
 description: >-
-  Technical guide for building painted 3D cel-shaded worlds, Sobel ink outlines,
-  golden-angle bokeh DOF, 4 cinematic lighting moods, C1 gliding cameras, and
+  Technical guide for building painted 3D cel-shaded worlds, custom two-tone
+  CelMaterial with colored shadows & Fresnel rim, pre-DOF Sobel depth+normal ink,
+  golden-angle bokeh DOF, HDR Bloom, 4 cinematic lighting moods, reusable
+  architectural setBuilder components, C1 gliding cameras, and Y-billboarded
   16-expression 2D-in-3D cartoon characters inside engine/. Use whenever authoring
   or modifying Three.js + Remotion 3D scenes, shaders, characters, or lighting.
 ---
 
-# 3D Toon Engine — Antigravity Graphics Architecture
+# 3D Toon Engine (v2 Supreme) — Antigravity Graphics Architecture
 
-All core primitives live in `engine/src/core/`. Never reinvent them from scratch.
+All core primitives live in `engine/src/core/`. Never fall back to plain untextured boxes or flat Three.js materials.
 
-## 1. World & Materials (`engine/src/core/shaders/toonMaterial.ts`)
-- Never leave 3D meshes as flat untextured solid colors.
-- Always generate procedural hand-painted textures via `createPaintedTexture(kind, hex, repeatX, repeatY)` (`wood`, `brick`, `stone`, `grass`, `plaster`, `water`) and attach to `<meshToonMaterial map={tex} color="#ffffff" />`.
-- Build layered silhouettes: houses need roofs/plinths/chimneys; bridges need deck planks + iron rails + stone pylons; foreground needs framing props in ~1/3 of shots.
+## 1. Custom Two-Tone Cel Shader (`engine/src/core/shaders/celMaterial.tsx`)
+- Always use `<CelMaterial preset={preset} map={tex} rimStrength={0.28} />` instead of stock `meshToonMaterial`.
+- `CelMaterial` automatically produces warm sunlit keys, **stylized cool violet-blue shadows** (never muddy grey!), Fresnel backlight rim glow, distance fog matching the horizon, and **HDR emissive** (`emissiveIntensity > 1.0`) that triggers real Bloom!
 
-## 2. Lighting & Atmosphere (`engine/src/core/lights.ts`)
-- Always pick one of the 4 calibrated presets (`LIGHTS.day`, `LIGHTS.golden`, `LIGHTS.night_reveal`, `LIGHTS.dramatic_indoor`).
-- Pair `<SkyDome top={preset.skyTop} horizon={preset.skyHorizon} />` with `<fog attach="fog" args={[preset.fogColor, preset.fogNear, preset.fogFar]} />`.
-- Change lighting mood across story beats (e.g. `day` for setup -> `golden` for climax -> `night_reveal` for science analogy).
+## 2. Procedural Painted Textures (`engine/src/core/shaders/toonMaterial.ts`)
+Generate textures via `createPaintedTexture(kind, hex, repeatX, repeatY)` supporting `wood`, `brick`, `roof`, `stone`, `grass`, `plaster`, and `water`.
 
-## 3. Postprocessing Pipeline (`engine/src/core/PostStack.tsx`)
-Always mount `<PostStack dofFocus={cam.dofFocus} dofBlur={cam.dofBlur} vignetteStrength={preset.vignetteStrength} />` inside `<ThreeCanvas>`:
-1. `InkOutlineEffect`: Sobel depth-jump near-black `#07060a` world ink (~2.8px at 1080w), fading cleanly into fog.
-2. `LensBlurEffect`: Deterministic 24-tap Golden-Angle bokeh DOF (`dofBlur: 10–14` on close-ups focused on character eyes; `0–4` on wides).
-3. `ViralGradeEffect`: Rec.709 saturation boost (`1.14`), cool violet-blue shadow tint, warm highlight tint, and soft elliptical vignette.
+## 3. Reusable Architectural & Atmospheric Set Builder (`engine/src/core/setBuilder.tsx`)
+Compose rich worlds rapidly using:
+- `<PaintedHouse />` — stone plinth, cornice trim, tiled roof, chimney with animated smoke, arched doorway, and recessed windows that glow with HDR Bloom when `glowWindows={mood !== "day"}`.
+- `<StreetLantern />` — wrought-iron post with glowing HDR bulb.
+- `<StylizedClouds />`, `<SunMoonDisc />`, `<DistantHills />`, and `<AtmosphericParticles />` (golden dust motes / night fireflies).
 
-## 4. 2D-in-3D Characters (`engine/src/core/characters.tsx`)
+## 4. Postprocessing Pipeline (`engine/src/core/PostStack.tsx`)
+Always mount `<PostStack dofFocus={cam.dofFocus} dofBlur={cam.dofBlur} vignetteStrength={preset.vignetteStrength} bloomIntensity={mood === "day" ? 0.35 : 0.72} />`:
+1. `InkOutlineEffect` (dedicated pre-DOF pass: Sobel depth silhouettes + reconstructed normal creases).
+2. `LensBlurEffect` (24-tap Golden-Angle bokeh DOF — blurs background ink naturally).
+3. `Bloom` (HDR glow on emissives > 1.0: sun disc, warm windows, lanterns, sparks).
+4. `ViralGradeEffect` (saturation boost, cool shadows, warm highlights, elliptical vignette).
+
+## 5. Upgraded 2D-in-3D Characters (`engine/src/core/characters.tsx`)
 Use `<CartoonCharacter />`:
-- 16 expressions: `deadpan`, `smug`, `shocked`, `laughing`, `worried`, `angry`, `genius`, `thinking`, `sad`, `excited`, `skeptical`, `panicked`, `blinking`, `talking`, `shouting`, `proud`.
-- Hats for instant silhouette readability: `shako`, `chef`, `tophat`, `hardhat`, `beret`, `tricorn`, `none`.
-- Always pass `tint={preset.charTint}` so 2D characters blend naturally into the 3D scene's time-of-day light!
+- Automatic **Y-axis camera billboarding** so characters never look paper-thin during orbits.
+- Directional warm-key/cool-shadow head gradient + inner rim glow (`rimTint={preset.sunColor}`).
+- Frame-driven walking stride & swinging arms (`walking={true}`), 16 expressions, 8 hats (`shako`, `chef`, `tophat`, `hardhat`, `beret`, `tricorn`, `beanie`, `none`), and hand-held storytelling props (`megaphone`, `clipboard`, `lantern`, `hammer`, `none`).
 
-## 5. Camera (`engine/src/core/camera.ts`)
-Define `SHOTS: CameraShot[]` and drive the Three.js camera with `evaluateCamera(SHOTS, frame)`. Every shot must have distinct `posStart`/`posEnd` or `fovStart`/`fovEnd` so the camera never freezes.
+## 6. Lighting & Camera (`lights.ts`, `camera.ts`)
+Shift lighting moods across story beats (`day` -> `golden` -> `night_reveal` -> `dramatic_indoor`) and drive the camera with `evaluateCamera(SHOTS, frame)` (zero static holds!).

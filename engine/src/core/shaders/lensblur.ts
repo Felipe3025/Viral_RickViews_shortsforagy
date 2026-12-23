@@ -13,7 +13,7 @@ uniform float blurInfinity;
 uniform float maxCoC;
 
 #define GOLDEN_ANGLE 2.39996323
-#define TAPS 24
+#define TAPS 12
 
 float cocAt(float d, float s) {
   float c = blurInfinity * s * (1.0 - focusDist / max(d, 0.05));

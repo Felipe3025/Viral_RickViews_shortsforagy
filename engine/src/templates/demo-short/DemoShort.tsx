@@ -1,12 +1,13 @@
 /**
- * DemoShort.tsx — Starter Viral 2D-in-3D Short ("Why Bridges Ban Marching")
- * Demonstrates the full Antigravity Supreme graphics engine:
- *  - Hand-painted procedural 3D world (wood bridge deck, iron suspension towers, painted brick town, river)
- *  - Dynamic sky gradient + fog + lighting mood shift (day -> golden on Beat 2!)
- *  - Expressive 2D-in-3D cartoon characters with hats, walk bob, blinks & expression flips
- *  - C1 smootherstep gliding camera with zero static holds + impact shake kick
- *  - Sobel world ink outlines + bokeh DOF + split-tone color grade
- *  - 2D cartoon VFX burst + viral word-by-word captions
+ * DemoShort.tsx — Supreme v2 Viral 2D-in-3D Short ("Why Bridges Ban Marching")
+ * Showcases every upgraded Antigravity studio superpower:
+ *  - Custom two-tone CelMaterial with warm sunlit keys, cool violet-blue shadows & Fresnel rim light
+ *  - Rich PaintedHouse architecture (stone plinths, cornices, tiled roofs, glowing HDR windows, chimneys with rising smoke)
+ *  - Suspension bridge with wooden planks, catenary iron cables, guard posts, street lanterns & stone arch pylons
+ *  - Stylized drifting clouds, glowing HDR sun disc, distant atmospheric hills & floating golden dust motes
+ *  - Upgraded Y-billboarded 2D-in-3D CartoonCharacters with animated walking stride, directional head lighting & props
+ *  - 3 lighting moods across beats: Day -> Golden Hour Impact -> Night Reveal + Beat-5 Science Resonance HUD!
+ *  - Dedicated pre-DOF Sobel Depth+Normal Ink -> Golden-Angle Bokeh DOF -> HDR Bloom -> Split-Tone Color Grade
  */
 
 import React, { useMemo } from "react";
@@ -16,56 +17,79 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { CameraShot, evaluateCamera } from "../../core/camera";
 import { CartoonCharacter } from "../../core/characters";
-import { LIGHTS, LightMood, sunPositionFromPreset } from "../../core/lights";
+import { LIGHTS, LightMood } from "../../core/lights";
 import { PostStack } from "../../core/PostStack";
+import { CelMaterial } from "../../core/shaders/celMaterial";
 import { createPaintedTexture } from "../../core/shaders/toonMaterial";
-import { FORMAT, PALETTE } from "../../core/theme";
+import {
+  AtmosphericParticles,
+  DistantHills,
+  PaintedHouse,
+  StreetLantern,
+  StylizedClouds,
+  SunMoonDisc,
+} from "../../core/setBuilder";
+import { PALETTE } from "../../core/theme";
 import { VfxSprite } from "../../core/vfx";
 import { CaptionWord, ViralCaptions } from "../../core/captions";
+import { ImpactFlash, ScienceWaveCard, SpeedLinesOverlay } from "../../core/transitions";
 
 const SHOTS: CameraShot[] = [
   {
-    id: "hook_wide_glide",
+    id: "beat1_hook_day",
     startFrame: 0,
-    endFrame: 110,
-    posStart: [-7.5, 4.2, 13.5],
-    posEnd: [-2.8, 3.1, 8.8],
-    lookStart: [0, 1.5, 0],
-    lookEnd: [0.5, 1.6, 0],
+    endFrame: 105,
+    posStart: [-7.2, 3.8, 12.6],
+    posEnd: [-2.4, 2.7, 7.8],
+    lookStart: [0.0, 1.8, -0.5],
+    lookEnd: [0.3, 1.7, 0.0],
     fovStart: 48,
-    fovEnd: 44,
-    dofFocus: 9.5,
-    dofBlur: 4.0,
+    fovEnd: 43,
+    dofFocus: 9.0,
+    dofBlur: 4.5,
   },
   {
-    id: "mockery_closeup",
-    startFrame: 110,
-    endFrame: 205,
-    posStart: [2.4, 2.3, 5.2],
-    posEnd: [1.6, 2.1, 4.2],
-    lookStart: [-0.2, 1.7, 0.2],
-    lookEnd: [-0.2, 1.65, 0.2],
+    id: "beat2_mockery_closeup",
+    startFrame: 105,
+    endFrame: 185,
+    posStart: [2.8, 2.3, 5.2],
+    posEnd: [1.5, 2.1, 4.1],
+    lookStart: [0.4, 1.8, 0.2],
+    lookEnd: [0.2, 1.75, 0.2],
     fovStart: 42,
     fovEnd: 38,
-    rollDeg: -3.5,
-    dofFocus: 4.5,
-    dofBlur: 11.5,
+    rollDeg: -3.2,
+    dofFocus: 4.4,
+    dofBlur: 11.0,
   },
   {
-    id: "impact_golden_reveal",
-    startFrame: 205,
-    endFrame: 300,
-    posStart: [-5.8, 2.6, 9.6],
-    posEnd: [-3.4, 3.8, 7.2],
-    lookStart: [0.2, 1.4, 0],
-    lookEnd: [0.2, 1.2, 0],
+    id: "beat3_golden_snap",
+    startFrame: 185,
+    endFrame: 245,
+    posStart: [-5.4, 2.5, 8.8],
+    posEnd: [-3.2, 3.4, 6.8],
+    lookStart: [0.0, 1.6, 0.0],
+    lookEnd: [0.2, 1.5, 0.0],
     fovStart: 46,
     fovEnd: 42,
-    rollDeg: 4.2,
-    impactFrame: 225,
-    impactStrength: 0.42,
-    dofFocus: 7.5,
-    dofBlur: 6.5,
+    rollDeg: 4.4,
+    impactFrame: 196,
+    impactStrength: 0.48,
+    dofFocus: 7.4,
+    dofBlur: 7.0,
+  },
+  {
+    id: "beat5_night_science_reveal",
+    startFrame: 245,
+    endFrame: 300,
+    posStart: [-4.0, 3.0, 9.2],
+    posEnd: [-1.8, 2.8, 7.2],
+    lookStart: [0.0, 1.8, 0.0],
+    lookEnd: [0.0, 1.8, 0.0],
+    fovStart: 45,
+    fovEnd: 41,
+    dofFocus: 8.2,
+    dofBlur: 8.5,
   },
 ];
 
@@ -74,14 +98,14 @@ const CAPTIONS: CaptionWord[] = [
   { word: "MARCHING", startFrame: 24, endFrame: 46, accent: true },
   { word: "SOLDIERS", startFrame: 46, endFrame: 68 },
   { word: "SNAPPED", startFrame: 68, endFrame: 92, accent: true },
-  { word: "THIS", startFrame: 92, endFrame: 110 },
-  { word: "ENTIRE", startFrame: 110, endFrame: 132 },
-  { word: "IRON", startFrame: 132, endFrame: 152 },
-  { word: "BRIDGE", startFrame: 152, endFrame: 178, accent: true },
-  { word: "WITHOUT", startFrame: 178, endFrame: 205 },
-  { word: "TOUCHING", startFrame: 205, endFrame: 228 },
-  { word: "A SINGLE", startFrame: 228, endFrame: 255 },
-  { word: "BOLT.", startFrame: 255, endFrame: 296, accent: true },
+  { word: "AN IRON", startFrame: 92, endFrame: 112 },
+  { word: "BRIDGE", startFrame: 112, endFrame: 138, accent: true },
+  { word: "WITHOUT", startFrame: 138, endFrame: 162 },
+  { word: "TOUCHING", startFrame: 162, endFrame: 185 },
+  { word: "A BOLT!", startFrame: 185, endFrame: 218, accent: true },
+  { word: "YOU SEE,", startFrame: 218, endFrame: 245 },
+  { word: "RESONANCE", startFrame: 245, endFrame: 274, accent: true },
+  { word: "AMPLIFIES!", startFrame: 274, endFrame: 298, accent: true },
 ];
 
 const SkyDome: React.FC<{ top: string; horizon: string }> = ({ top, horizon }) => {
@@ -106,7 +130,7 @@ const SkyDome: React.FC<{ top: string; horizon: string }> = ({ top, horizon }) =
           uniform vec3 uHorizon;
           varying vec3 vPos;
           void main() {
-            float h = clamp(normalize(vPos).y * 1.4, 0.0, 1.0);
+            float h = clamp(normalize(vPos).y * 1.45, 0.0, 1.0);
             vec3 col = mix(uHorizon, uTop, smoothstep(0.0, 0.78, h));
             gl_FragColor = vec4(col, 1.0);
           }
@@ -138,90 +162,142 @@ const CameraRig: React.FC<{ frame: number }> = ({ frame }) => {
 
 const BridgeWorld: React.FC<{ frame: number; mood: LightMood }> = ({ frame, mood }) => {
   const preset = LIGHTS[mood];
-  const sunPos = sunPositionFromPreset(preset);
+  const glowWindows = mood !== "day";
 
   const woodTex = useMemo(() => createPaintedTexture("wood", PALETTE.ochreWood, 4, 2), []);
-  const brickTex = useMemo(() => createPaintedTexture("brick", PALETTE.brickWarm, 2, 2), []);
-  const plasterTex = useMemo(() => createPaintedTexture("plaster", PALETTE.plasterCream, 2, 2), []);
   const stoneTex = useMemo(() => createPaintedTexture("stone", PALETTE.stoneWarm, 2, 2), []);
   const grassTex = useMemo(() => createPaintedTexture("grass", PALETTE.grassLush, 6, 6), []);
-  const waterTex = useMemo(() => createPaintedTexture("water", PALETTE.riverDeep, 5, 5), []);
+  const waterTex = useMemo(() => createPaintedTexture("water", PALETTE.riverDeep, 6, 6), []);
 
-  // Bridge resonance bounce starts right before impact!
-  const sway = frame > 190 ? Math.sin(frame * 0.55) * Math.min(0.28, (frame - 190) * 0.008) : 0;
-  const marchX = -3.8 + (frame / 300) * 4.4;
-  const shocked = frame >= 215;
+  // Bridge resonance oscillation builds sharply on Beat 3 & 4
+  const sway = frame > 175 ? Math.sin(frame * 0.58) * Math.min(0.32, (frame - 175) * 0.012) : 0;
+  const marchX = -3.4 + (Math.min(frame, 195) / 195) * 3.8;
+  const shocked = frame >= 190;
+
+  // Suspension cable posts along bridge
+  const posts = [-6, -3.5, -1, 1.5, 4, 6.2];
 
   return (
     <>
       <SkyDome top={preset.skyTop} horizon={preset.skyHorizon} />
-      <fog attach="fog" args={[preset.fogColor, preset.fogNear, preset.fogFar]} />
+      <SunMoonDisc preset={preset} show={mood !== "day"} />
+      <StylizedClouds frame={frame} preset={preset} />
+      <DistantHills preset={preset} />
+      <AtmosphericParticles
+        frame={frame}
+        color={mood === "night_reveal" ? "#9ce4ff" : "#ffe49e"}
+        count={26}
+      />
 
-      <hemisphereLight args={[preset.hemiSky, preset.hemiGround, preset.hemiIntensity]} />
-      <directionalLight position={sunPos} color={preset.sunColor} intensity={preset.sunIntensity} castShadow />
-
-      {/* River & Banks */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.6, 0]}>
-        <planeGeometry args={[160, 160]} />
-        <meshToonMaterial map={waterTex} color="#ffffff" />
+      {/* Shimmering River & Lush Banks */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.6, -5 + Math.sin(frame * 0.04) * 0.35]}>
+        <planeGeometry args={[180, 180]} />
+        <CelMaterial preset={preset} map={waterTex} rimStrength={0.35} />
       </mesh>
-      <mesh position={[-16, -1.6, 0]}>
-        <boxGeometry args={[18, 2.4, 50]} />
-        <meshToonMaterial map={grassTex} color="#ffffff" />
+      <mesh position={[-17, -1.5, 0]}>
+        <boxGeometry args={[20, 2.6, 56]} />
+        <CelMaterial preset={preset} map={grassTex} rimStrength={0.18} />
       </mesh>
-      <mesh position={[16, -1.6, 0]}>
-        <boxGeometry args={[18, 2.4, 50]} />
-        <meshToonMaterial map={grassTex} color="#ffffff" />
+      <mesh position={[17, -1.5, 0]}>
+        <boxGeometry args={[20, 2.6, 56]} />
+        <CelMaterial preset={preset} map={grassTex} rimStrength={0.18} />
       </mesh>
 
-      {/* Painted Background Town Houses */}
-      {[
-        { x: -12, z: -12, h: 7.4, w: 4.8, tex: brickTex, roof: "#5b3b42" },
-        { x: -6.5, z: -15, h: 9.2, w: 5.2, tex: plasterTex, roof: "#8d493a" },
-        { x: 0.5, z: -16, h: 8.1, w: 5.0, tex: brickTex, roof: "#464d5e" },
-        { x: 7.2, z: -14, h: 8.8, w: 5.2, tex: plasterTex, roof: "#7c4036" },
-        { x: 13.5, z: -11, h: 6.8, w: 4.6, tex: brickTex, roof: "#59433d" },
-      ].map((b, idx) => (
-        <group key={idx} position={[b.x, b.h * 0.5 - 1.2, b.z]}>
-          <mesh>
-            <boxGeometry args={[b.w, b.h, 4.4]} />
-            <meshToonMaterial map={b.tex} color="#ffffff" />
-          </mesh>
-          <mesh position={[0, b.h * 0.5 + 1.1, 0]} rotation={[0, Math.PI / 4, 0]}>
-            <coneGeometry args={[b.w * 0.78, 2.4, 4]} />
-            <meshToonMaterial color={b.roof} />
-          </mesh>
-        </group>
-      ))}
+      {/* Rich Painted Town Skyline with Plinths, Windows, Cornices & Chimneys */}
+      <PaintedHouse
+        position={[-12.5, -0.5, -13]}
+        width={5.2}
+        height={7.6}
+        wallKind="brick"
+        wallColor={PALETTE.brickWarm}
+        roofColor="#5b343d"
+        preset={preset}
+        glowWindows={glowWindows}
+        frame={frame}
+        rotationY={0.08}
+      />
+      <PaintedHouse
+        position={[-6.0, -0.5, -15.5]}
+        width={5.6}
+        height={9.4}
+        wallKind="plaster"
+        wallColor={PALETTE.plasterCream}
+        roofColor="#8a4436"
+        preset={preset}
+        glowWindows={glowWindows}
+        frame={frame + 18}
+      />
+      <PaintedHouse
+        position={[1.2, -0.5, -16.2]}
+        width={5.4}
+        height={8.4}
+        wallKind="brick"
+        wallColor={PALETTE.terracotta}
+        roofColor="#41485c"
+        preset={preset}
+        glowWindows={glowWindows}
+        frame={frame + 35}
+        rotationY={-0.06}
+      />
+      <PaintedHouse
+        position={[8.2, -0.5, -14.2]}
+        width={5.2}
+        height={8.8}
+        wallKind="plaster"
+        wallColor="#e2d1b2"
+        roofColor="#7a3e34"
+        preset={preset}
+        glowWindows={glowWindows}
+        frame={frame + 52}
+        rotationY={-0.12}
+      />
 
-      {/* Suspension Bridge Deck + Stone Pylons */}
+      {/* Suspension Bridge Deck + Guard Rails + Vertical Cables */}
       <group position={[0, sway, 0]} rotation={[0, 0, sway * 0.14]}>
         <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[16, 0.55, 4.4]} />
-          <meshToonMaterial map={woodTex} color="#ffffff" />
+          <boxGeometry args={[16.2, 0.58, 4.5]} />
+          <CelMaterial preset={preset} map={woodTex} rimStrength={0.28} />
         </mesh>
-        {/* Dark Iron Guard Rails */}
-        {[-2.05, 2.05].map((rz, idx) => (
-          <mesh key={idx} position={[0, 0.95, rz]}>
-            <boxGeometry args={[16, 0.14, 0.14]} />
-            <meshToonMaterial color={PALETTE.ironDark} />
-          </mesh>
+
+        {/* Guard Rails & Vertical Suspension Rods */}
+        {[-2.1, 2.1].map((rz, idx) => (
+          <group key={idx}>
+            <mesh position={[0, 0.98, rz]}>
+              <boxGeometry args={[16.2, 0.14, 0.14]} />
+              <CelMaterial preset={preset} color={PALETTE.ironDark} rimStrength={0.38} />
+            </mesh>
+            {posts.map((px, pi) => {
+              const tall = rz < 0;
+              return (
+                <mesh key={pi} position={[px, tall ? 2.1 : 0.56, rz]}>
+                  <cylinderGeometry args={[0.045, 0.045, tall ? 3.8 : 0.96, 6]} />
+                  <CelMaterial preset={preset} color={PALETTE.ironDark} rimStrength={0.3} />
+                </mesh>
+              );
+            })}
+          </group>
         ))}
 
-        {/* Expressive 2D-in-3D Marching Soldiers */}
+        {/* Warm Glowing Street Lanterns on Bridge */}
+        <StreetLantern position={[-5.6, 0.28, -1.9]} preset={preset} lit={glowWindows} />
+        <StreetLantern position={[5.6, 0.28, -1.9]} preset={preset} lit={glowWindows} />
+
+        {/* Expressive Y-Billboarded 2D-in-3D Cast */}
         <CartoonCharacter
-          position={[marchX, 0.28, 0.4]}
+          position={[marchX, 0.28, 0.5]}
           shirtColor="#c93b3b"
           accentColor="#f0c84b"
           hat="shako"
-          expression={shocked ? "panicked" : frame > 110 ? "smug" : "proud"}
+          prop="megaphone"
+          expression={shocked ? "panicked" : frame > 105 ? "smug" : "proud"}
           frame={frame}
           walking={!shocked}
           seed={1}
           tint={preset.charTint}
+          rimTint={preset.sunColor}
         />
         <CartoonCharacter
-          position={[marchX - 1.7, 0.28, -0.35]}
+          position={[marchX - 1.8, 0.28, -0.35]}
           shirtColor="#c93b3b"
           accentColor="#f0c84b"
           hat="shako"
@@ -230,38 +306,42 @@ const BridgeWorld: React.FC<{ frame: number; mood: LightMood }> = ({ frame, mood
           walking={!shocked}
           seed={2}
           tint={preset.charTint}
+          rimTint={preset.sunColor}
         />
         <CartoonCharacter
-          position={[2.5, 0.28, 0.25]}
-          shirtColor="#3c5e8c"
-          accentColor="#e8d8b0"
+          position={[2.4, 0.28, 0.25]}
+          shirtColor="#365c8c"
+          accentColor="#ebd5a0"
           hat="tophat"
-          expression={shocked ? "shocked" : frame > 120 ? "laughing" : "skeptical"}
+          prop="clipboard"
+          expression={frame >= 245 ? "genius" : shocked ? "shocked" : frame > 115 ? "laughing" : "skeptical"}
           frame={frame}
           facingLeft
           seed={3}
           tint={preset.charTint}
+          rimTint={preset.sunColor}
         />
 
-        {/* 2D Cartoon Impact VFX on Beat 3 */}
-        <VfxSprite kind="exclamation" position={[2.5, 3.6, 0.4]} frame={frame} startFrame={216} durationFrames={32} scale={1.1} />
-        <VfxSprite kind="burst" position={[0.4, 0.8, 1.4]} frame={frame} startFrame={224} durationFrames={26} scale={2.2} />
+        {/* 2D Cartoon VFX Sprites */}
+        <VfxSprite kind="exclamation" position={[2.4, 3.7, 0.4]} frame={frame} startFrame={190} durationFrames={30} scale={1.15} />
+        <VfxSprite kind="burst" position={[0.4, 1.0, 1.5]} frame={frame} startFrame={195} durationFrames={26} scale={2.4} />
+        <VfxSprite kind="idea" position={[2.4, 3.8, 0.4]} frame={frame} startFrame={248} durationFrames={46} scale={1.1} />
       </group>
 
-      {/* Stone Bridge Pylons */}
+      {/* Monumental Stone Bridge Pylons */}
       {[-7.8, 7.8].map((px, i) => (
-        <group key={i} position={[px, 2.2, 0]}>
+        <group key={i} position={[px, 2.3, 0]}>
           <mesh position={[0, 0, -2.1]}>
-            <boxGeometry args={[1.3, 6.8, 1.3]} />
-            <meshToonMaterial map={stoneTex} color="#ffffff" />
+            <boxGeometry args={[1.4, 7.2, 1.4]} />
+            <CelMaterial preset={preset} map={stoneTex} rimStrength={0.28} />
           </mesh>
           <mesh position={[0, 0, 2.1]}>
-            <boxGeometry args={[1.3, 6.8, 1.3]} />
-            <meshToonMaterial map={stoneTex} color="#ffffff" />
+            <boxGeometry args={[1.4, 7.2, 1.4]} />
+            <CelMaterial preset={preset} map={stoneTex} rimStrength={0.28} />
           </mesh>
-          <mesh position={[0, 3.0, 0]}>
-            <boxGeometry args={[1.3, 0.9, 5.4]} />
-            <meshToonMaterial map={stoneTex} color="#ffffff" />
+          <mesh position={[0, 3.3, 0]}>
+            <boxGeometry args={[1.5, 1.0, 5.8]} />
+            <CelMaterial preset={preset} map={stoneTex} rimStrength={0.32} />
           </mesh>
         </group>
       ))}
@@ -273,7 +353,8 @@ export const DemoShort: React.FC = () => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const cam = evaluateCamera(SHOTS, frame);
-  const mood: LightMood = frame >= 205 ? "golden" : "day";
+  const mood: LightMood =
+    frame >= 245 ? "night_reveal" : frame >= 185 ? "golden" : "day";
   const preset = LIGHTS[mood];
 
   return (
@@ -290,8 +371,20 @@ export const DemoShort: React.FC = () => {
           dofFocus={cam.dofFocus}
           dofBlur={cam.dofBlur}
           vignetteStrength={preset.vignetteStrength}
+          bloomIntensity={mood === "day" ? 0.35 : 0.72}
         />
       </ThreeCanvas>
+
+      {/* Dynamic Transitions, Speed Lines & Beat-5 Science Cutaway HUD */}
+      <ImpactFlash triggerFrame={195} durationFrames={5} />
+      <SpeedLinesOverlay startFrame={193} endFrame={224} intensity={0.48} />
+      <ScienceWaveCard
+        title="Mechanical Resonance"
+        subtitle="Synchronized footsteps match the bridge's natural frequency"
+        startFrame={246}
+        endFrame={298}
+      />
+
       <ViralCaptions words={CAPTIONS} enabled={true} />
     </AbsoluteFill>
   );
