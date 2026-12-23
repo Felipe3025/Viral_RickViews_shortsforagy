@@ -1,0 +1,19 @@
+# Node / Remotion
+engine/node_modules/
+engine/out/
+out/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Large local video downloads (keep references/frames & contact_sheets tracked!)
+references/youtube_videos/*.mp4
+references/youtube_videos/*.webm
+references/youtube_videos/*.mkv
+
+# OS / Editor
+.DS_Store
+Thumbs.db

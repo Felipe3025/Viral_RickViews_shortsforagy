@@ -1,0 +1,110 @@
+{
+  "channel": {
+    "name": "Rick's Clips",
+    "handle": "@RicksClips3000",
+    "url": "https://www.youtube.com/@RicksClips3000/shorts",
+    "style_summary": "2D flat-shaded expressive cartoon characters (white bean heads, thick dark-plum outlines) inside richly textured, cel-shaded 3D worlds with black ink outlines, bokeh DOF, gliding cameras, 6-frame dissolves, punchy SFX, and the 6-beat 'Laugh at a Genius' storytelling formula."
+  },
+  "empirical_benchmarks": {
+    "resolution": "1080x1920",
+    "fps": 30,
+    "duration_seconds": { "min": 31, "median": 60, "max": 78 },
+    "speech_rate_wps": { "min": 3.34, "median": 3.71, "max": 4.10 },
+    "voice_onset_seconds": { "min": 0.03, "median": 0.06, "max": 0.15 },
+    "tail_after_last_word_seconds": { "min": 0.04, "median": 0.31, "max": 0.52 },
+    "max_pause_seconds": 0.42,
+    "loudness_lufs": { "target": -14.0, "min": -15.6, "max": -13.5, "lra_max": 3.5, "true_peak_dbtp": -1.0 },
+    "shot_duration_seconds": { "min": 1.8, "median": 3.1, "max": 5.5 },
+    "camera_static_ratio_max": 0.12,
+    "dissolve_frames": 6,
+    "luminance_median": { "min": 0.43, "max": 0.58 },
+    "luminance_p2": { "min": 0.03, "max": 0.15 },
+    "saturation_mean": { "min": 0.38, "max": 0.65 }
+  },
+  "reference_shorts": [
+    {
+      "id": "7xS87iActkU",
+      "slug": "01_why_perfect_railroads_dont_work",
+      "title": "Why Perfect Railroads Don't Work",
+      "url": "https://www.youtube.com/shorts/7xS87iActkU",
+      "duration_s": 65.2,
+      "shots": 12,
+      "wps": 3.34,
+      "lufs": -14.0
+    },
+    {
+      "id": "QlDPMzGmYac",
+      "slug": "02_this_shape_saved_roller_coasters",
+      "title": "This Shape Saved Roller Coasters",
+      "url": "https://www.youtube.com/shorts/QlDPMzGmYac",
+      "duration_s": 63.2,
+      "shots": 15,
+      "wps": 3.75,
+      "lufs": -14.0
+    },
+    {
+      "id": "NpRAk-5VKlo",
+      "slug": "03_why_astronauts_cant_flush_in_space",
+      "title": "Why Astronauts Can't Flush in Space",
+      "url": "https://www.youtube.com/shorts/NpRAk-5VKlo",
+      "duration_s": 61.2,
+      "shots": 21,
+      "wps": 3.35,
+      "lufs": -14.0
+    },
+    {
+      "id": "LC8hYwUZ-kU",
+      "slug": "04_why_the_second_draw_always_wins",
+      "title": "Why the Second Draw Always Wins",
+      "url": "https://www.youtube.com/shorts/LC8hYwUZ-kU",
+      "duration_s": 56.1,
+      "shots": 10,
+      "wps": 3.92,
+      "lufs": -14.0
+    },
+    {
+      "id": "eQR3pgMiUF0",
+      "slug": "05_the_window_that_breaks_japans_gambling_law",
+      "title": "The Window That Breaks Japan's Gambling Law",
+      "url": "https://www.youtube.com/shorts/eQR3pgMiUF0",
+      "duration_s": 45.0,
+      "shots": 14,
+      "wps": 3.57,
+      "lufs": -14.3
+    },
+    {
+      "id": "PL-Yro2meY4",
+      "slug": "06_your_brains_secret_idea_zone",
+      "title": "Your Brain's Secret Idea Zone",
+      "url": "https://www.youtube.com/shorts/PL-Yro2meY4",
+      "duration_s": 39.1,
+      "shots": 10,
+      "wps": 3.71,
+      "lufs": -15.6
+    },
+    {
+      "id": "fRiuArwaa5E",
+      "slug": "07_the_spike_effect",
+      "title": "The Spike Effect",
+      "url": "https://www.youtube.com/shorts/fRiuArwaa5E"
+    },
+    {
+      "id": "uvpU0esVoKc",
+      "slug": "08_the_strangest_tree_of_wwi",
+      "title": "The Strangest Tree of World War I",
+      "url": "https://www.youtube.com/shorts/uvpU0esVoKc"
+    },
+    {
+      "id": "7dGWuCeZ8Ic",
+      "slug": "09_the_prisoner_who_tunneled_into_a_bank",
+      "title": "The Prisoner Who Tunneled Into a Bank",
+      "url": "https://www.youtube.com/shorts/7dGWuCeZ8Ic"
+    },
+    {
+      "id": "R-mWVMM-LAs",
+      "slug": "10_why_samurai_feared_the_flying_thunder",
+      "title": "Why Samurai Feared The Flying Thunder",
+      "url": "https://www.youtube.com/shorts/R-mWVMM-LAs"
+    }
+  ]
+}
